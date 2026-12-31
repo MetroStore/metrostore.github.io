@@ -133,6 +133,27 @@
             transform: scale(1.05);
         }
 
+                .hero-buttons {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .btn-dependencies {
+            background-color: transparent;
+            color: var(--w10-white);
+            border: 2px solid var(--w10-white);
+            font-size: 0.85rem;
+            padding: 10px 24px;
+        }
+
+        .btn-dependencies:hover {
+            background-color: var(--w10-white);
+            color: var(--w10-black);
+        }
+
+
         /* --- Showcase Carousel Styles --- */
         .showcase {
             padding: 80px 0;
@@ -365,11 +386,10 @@
 
     <!-- Hero Section -->
     <section class="hero" id="home">
-        <div class="container hero-content">
-            <h1>The Classic Windows Store. <br>Reborn for Mobile.</h1>
-            <p>Welcome to MetroStore UWP, the independent web app store for Windows 10 Mobile devices. Discover hundreds of applications and games designed for the platform you love.</p>
-            <a href="https://github.com/janex-sagu/metro-store-files/releases/download/1.0.45.0/MetroStoreUWP_2.0.10.0_arm.appxbundle" class="btn btn-download-hero">Download MetroStore</a>
-        </div>
+                    <div class="hero-buttons">
+                <a href="https://github.com/janex-sagu/metro-store-files/releases/download/1.0.45.0/MetroStoreUWP_2.0.10.0_arm.appxbundle" class="btn btn-download-hero">Download MetroStore</a>
+                <button type="button" id="btnDownloadDeps" class="btn btn-dependencies">Download Dependencies (3 Files)</button>
+            </div>
     </section>
 
     <!-- Showcase Carousel Section -->
@@ -528,6 +548,44 @@
         trackContainer.addEventListener('mouseup', touchEnd);
         trackContainer.addEventListener('mouseleave', touchEnd);
         trackContainer.addEventListener('mousemove', touchMove);
+    
+            // Multi-file Dependencies Downloader
+        const btnDownloadDeps = document.getElementById('btnDownloadDeps');
+        const dependencyLinks = [
+            'https://github.com/janex-sagu/metro-store-files/releases/download/1.0.45.0/Microsoft.NET.Native.Framework.1.7.appx',
+            'https://github.com/janex-sagu/metro-store-files/releases/download/1.0.45.0/Microsoft.NET.Native.Runtime.1.7.appx',
+            'https://github.com/janex-sagu/metro-store-files/releases/download/1.0.45.0/Microsoft.VCLibs.ARM.14.00.appx'
+        ];
+
+        btnDownloadDeps.addEventListener('click', () => {
+            const originalText = btnDownloadDeps.textContent;
+            btnDownloadDeps.textContent = 'Downloading 3 files...';
+            btnDownloadDeps.disabled = true;
+
+            dependencyLinks.forEach((url, index) => {
+                setTimeout(() => {
+                    // Menggunakan hidden iframe agar kompatibel dengan Edge Mobile & Desktop tanpa membuka tab baru
+                    const iframe = document.createElement('iframe');
+                    iframe.style.display = 'none';
+                    iframe.src = url;
+                    document.body.appendChild(iframe);
+
+                    // Hapus iframe setelah 10 detik untuk menjaga kebersihan DOM
+                    setTimeout(() => {
+                        document.body.removeChild(iframe);
+                    }, 10000);
+
+                    // Kembalikan teks tombol setelah file terakhir dipicu
+                    if (index === dependencyLinks.length - 1) {
+                        setTimeout(() => {
+                            btnDownloadDeps.textContent = originalText;
+                            btnDownloadDeps.disabled = false;
+                        }, 1500);
+                    }
+                }, index * 800); // Jeda 800ms tiap file
+            });
+        });
+
     </script>
 </body>
 </html>
